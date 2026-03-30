@@ -396,3 +396,125 @@
   text-align: center;
   margin-top: 24px;
 }
+
+/* Prediction Panel */
+.predict-panel {
+  margin-top: 24px;
+}
+
+.predict-profile {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.predict-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.predict-result {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  background: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.predict-result::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--star-filled));
+}
+
+.predict-result-body {
+  display: flex;
+  gap: 16px;
+}
+
+.predict-poster {
+  width: 80px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.predict-result-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.predict-result-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin-bottom: 4px;
+}
+
+.predict-result-meta {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 14px;
+}
+
+.predict-rating-box {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--primary);
+}
+
+.predict-rating-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.predict-rating-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.predict-rating-max {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-light);
+}
+
+.predict-stars-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.predict-stars-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--star-filled));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.text-muted {
+  font-size: 13px;
+  color: var(--text-light);
+}

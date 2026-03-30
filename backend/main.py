@@ -149,7 +149,10 @@ ALL_FILMS = _load_films(DATA_DIR / "u.item")
 FILMS = ALL_FILMS[:200]
 RECOMMENDATION_POOL = ALL_FILMS[200:400]
 
-from model import DEMOGRAPHIC_GENRE_WEIGHTS, compute_age_weights, _PROF_TO_GROUP as _PROF_LOOKUP
+from model import (
+    DEMOGRAPHIC_GENRE_WEIGHTS, compute_age_weights, _PROF_TO_GROUP as _PROF_LOOKUP,
+    nn_predict_for_demographics,
+)
 
 
 def _load_profession_to_group(path: Path) -> dict[str, str]:
@@ -252,7 +255,7 @@ def get_next_film(req: NextFilmRequest):
 
 @app.post("/api/recommendations")
 def get_recommendations(req: RecommendRequest):
-    """Return 3 AI-recommended films based on user profile and ratings (mocked)."""
+    """Return 3 AI-recommended films based on user profile, ratings, and neural network predictions."""
     rated_ids = {r.film_id for r in req.ratings}
     high_rated_genres: list[str] = []
     for r in req.ratings:
@@ -261,19 +264,30 @@ def get_recommendations(req: RecommendRequest):
             if film:
                 high_rated_genres.extend(film.get("genres", [film["genre"]]))
 
-    # Score recommendation pool with demographic weights
-    ranked = _score_films(req.gender, req.age, req.profession, RECOMMENDATION_POOL)
+    # Exclude films the user already rated
+    candidates = [f for f in RECOMMENDATION_POOL if f["id"] not in rated_ids]
 
-    # Boost films whose genres overlap with highly-rated genres
+    # Get neural network predictions for all candidate films
+    candidate_ids = [f["id"] for f in candidates]
+    nn_predictions = nn_predict_for_demographics(
+        req.gender, req.age, req.profession, candidate_ids
+    )
+
+    # Score using NN predictions as primary signal, demographic weights as fallback
+    ranked = _score_films(req.gender, req.age, req.profession, candidates)
+
     for film in ranked:
+        nn_rating = nn_predictions.get(film["id"])
+        if nn_rating is not None:
+            # Use NN predicted rating (1-5) normalized to a weight as the primary score
+            film["_score"] = nn_rating / 5.0
+
+        # Boost films whose genres overlap with highly-rated genres
         overlap = set(film.get("genres", [film["genre"]])) & set(high_rated_genres)
         if overlap:
             film["_score"] *= 1.0 + 0.15 * len(overlap)
 
     ranked.sort(key=lambda f: f["_score"], reverse=True)
-
-    # Exclude films the user already rated (in case of overlap)
-    ranked = [f for f in ranked if f["id"] not in rated_ids]
 
     results = []
     for f in ranked[:3]:
